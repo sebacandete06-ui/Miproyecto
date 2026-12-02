@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Registrar jugador | FUTBOL MACHT{% endblock %}
+
+{% block content %}
+<section class="mx-auto max-w-2xl">
+    <h1 class="mb-6 font-['Anybody'] text-3xl font-bold">Registrar jugador</h1>
+    <form class="space-y-4" method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="bg-green-500 px-4 py-2 font-bold text-black" type="submit">Guardar</button>
+    </form>
+    <p class="mt-5"><a class="text-green-300" href="{% url 'index' %}">Volver a jugadores</a></p>
+</section>
+{% endblock %}

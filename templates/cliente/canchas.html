@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Canchas | Pichanga Match{% endblock %}
+
+{% block content %}
+<section class="mb-7">
+    <p class="text-xs font-bold uppercase tracking-[.2em] text-emerald-400">Directorio de canchas</p>
+    <h1 class="mt-2 text-3xl font-extrabold text-white">Elegí dónde jugar</h1>
+    <p class="mt-2 text-slate-300">Explorá complejos, superficies y formatos; sugerí una cancha desde la tarjeta de cualquier partido.</p>
+</section>
+<form class="mb-7 grid gap-3 rounded-2xl border border-slate-800 bg-slate-900 p-4 md:grid-cols-4" method="get">
+    <label class="md:col-span-2"><span class="mb-1 block text-xs text-slate-400">Nombre, complejo o zona</span><input class="w-full rounded-xl border-slate-700 bg-slate-950 text-white" name="q" value="{{ filters.q }}" placeholder="Buscar cancha…"></label>
+    <label><span class="mb-1 block text-xs text-slate-400">Formato</span><select class="w-full rounded-xl border-slate-700 bg-slate-950 text-white" name="format"><option value="">Todos</option>{% for value, label in formats %}<option value="{{ value }}" {% if filters.format == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <label><span class="mb-1 block text-xs text-slate-400">Superficie</span><select class="w-full rounded-xl border-slate-700 bg-slate-950 text-white" name="surface"><option value="">Todas</option>{% for value, label in surfaces %}<option value="{{ value }}" {% if filters.surface == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <div class="md:col-span-4 flex justify-end"><button class="rounded-xl border border-emerald-700 px-5 py-2 text-sm font-bold text-emerald-300 hover:bg-emerald-950" type="submit">Filtrar canchas</button></div>
+</form>
+<div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+    {% for cancha in canchas %}
+        <article class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900">
+            {% if cancha.image %}
+                <img class="h-52 w-full object-cover" src="{{ cancha.image }}" alt="{{ cancha.name }}" loading="lazy">
+            {% else %}
+                <div class="flex h-52 items-center justify-center bg-gradient-to-br from-emerald-950 to-slate-800 text-5xl" aria-hidden="true">⚽</div>
+            {% endif %}
+            <div class="p-5">
+                <div class="flex items-start justify-between gap-3">
+                    <div><h2 class="font-bold text-white">{{ cancha.name }}</h2><p class="mt-1 text-sm text-slate-400">{{ cancha.complex_name }}</p></div>
+                    <span class="shrink-0 text-sm font-bold text-emerald-300">★ {{ cancha.rating }} <span class="text-xs font-normal text-slate-500">({{ cancha.reviews_count }})</span></span>
+                </div>
+                <p class="mt-3 text-sm text-slate-300">{{ cancha.pitch_type }} · {{ cancha.surface }} · {{ cancha.zone }}</p>
+                <p class="mt-1 text-xs text-slate-500">{{ cancha.address }}</p>
+                {% if cancha.description %}<p class="mt-3 text-sm text-slate-300">{{ cancha.description|truncatewords:26 }}</p>{% endif %}
+                <div class="mt-4 flex flex-wrap gap-2">
+                    {% for amenity in cancha.amenities %}<span class="rounded-full border border-slate-700 px-2.5 py-1 text-xs text-slate-300">{{ amenity }}</span>{% empty %}<span class="text-xs text-slate-500">Servicios a consultar</span>{% endfor %}
+                </div>
+                <div class="mt-5 flex items-center justify-between border-t border-slate-800 pt-4">
+                    <p><span class="text-lg font-extrabold text-white">${{ cancha.price_per_hour }}</span><span class="text-xs text-slate-400"> / hora</span></p>
+                    {% if cancha.phone %}<a class="rounded-xl border border-emerald-800 px-3 py-2 text-xs font-bold text-emerald-300 hover:bg-emerald-950" href="https://wa.me/{{ cancha.phone|cut:' '|cut:'+' }}">Consultar</a>{% endif %}
+                </div>
+                {% if cancha.available_slots %}<p class="mt-3 text-xs text-slate-400">Horarios habituales: {{ cancha.available_slots|join:", " }}</p>{% endif %}
+                {% if user.is_authenticated and cancha.available_slots %}
+                    <form class="mt-4 grid gap-2 border-t border-slate-800 pt-4" method="post" action="{% url 'reserve_court' cancha.pk %}">
+                        {% csrf_token %}
+                        <label class="text-xs text-slate-400">Reservá un horario
+                            <input class="mt-1 w-full rounded-xl border-slate-700 bg-slate-950 text-sm text-white" name="fecha" type="date" min="{{ fecha_minima }}" required>
+                        </label>
+                        <label class="text-xs text-slate-400">Horario
+                            <select class="mt-1 w-full rounded-xl border-slate-700 bg-slate-950 text-sm text-white" name="hora_inicio" required>
+                                <option value="">Elegí un horario</option>
+                                {% for slot in cancha.available_slots %}<option value="{{ slot }}">{{ slot }}</option>{% endfor %}
+                            </select>
+                        </label>
+                        <button class="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-500" type="submit">Reservar cancha</button>
+                    </form>
+                {% elif not user.is_authenticated %}
+                    <a class="mt-4 block rounded-xl border border-emerald-800 px-4 py-2.5 text-center text-sm font-bold text-emerald-300 hover:bg-emerald-950" href="{% url 'login' %}">Ingresá para reservar</a>
+                {% endif %}
+                {% if user.is_authenticated %}
+                    <details class="mt-3 rounded-xl border border-slate-800">
+                        <summary class="cursor-pointer px-4 py-3 text-center text-sm font-bold text-emerald-300 hover:bg-slate-950">Sugerir a partido</summary>
+                        <div class="space-y-2 border-t border-slate-800 p-3">
+                            {% for open_match in open_matches %}
+                                {% if open_match.format == cancha.pitch_type %}
+                                    <form class="flex items-center justify-between gap-2" method="post" action="{% url 'suggest_court' open_match.pk %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="cancha" value="{{ cancha.pk }}">
+                                        <span class="min-w-0 truncate text-xs text-slate-300">{{ open_match.title }} · {{ open_match.date_time|date:"d/m H:i" }}</span>
+                                        <button class="shrink-0 rounded-lg border border-emerald-900 px-2.5 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-950" type="submit">Sugerir</button>
+                                    </form>
+                                {% endif %}
+                            {% empty %}
+                                <p class="text-xs text-slate-500">No hay partidos abiertos para sugerir esta cancha.</p>
+                            {% endfor %}
+                        </div>
+                    </details>
+                {% endif %}
+            </div>
+        </article>
+    {% empty %}
+        <p class="col-span-full rounded-2xl border border-dashed border-slate-800 p-8 text-center text-slate-400">No encontramos canchas para esos filtros.</p>
+    {% endfor %}
+</div>
+{% endblock %}

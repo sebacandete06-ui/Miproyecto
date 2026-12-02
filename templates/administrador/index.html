@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Administración | FUTBOL MACHT{% endblock %}
+
+{% block content %}
+<section class="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-white/15 pb-5">
+    <div>
+        <p class="text-xs font-bold uppercase tracking-widest text-green-400">Panel privado</p>
+        <h1 class="mt-2 font-['Anybody'] text-3xl font-bold">Administración de partidos</h1>
+    </div>
+    <a class="bg-green-500 px-4 py-2 text-sm font-bold text-black hover:bg-green-400" href="{% url 'crear_reporte' %}">Nuevo partido</a>
+</section>
+
+<form class="mb-8 flex max-w-xl gap-2" method="get">
+    <label class="sr-only" for="buscar">Buscar partidos o jugadores</label>
+    <input class="min-w-0 flex-1 border border-white/20 bg-black/30 px-3 py-2 text-white" id="buscar" name="buscar" type="text" value="{{ buscar }}" placeholder="Título de partido o jugador">
+    <button class="border border-green-400 px-4 py-2 font-semibold text-green-300 hover:bg-green-950" type="submit">Buscar</button>
+</form>
+
+<section class="mb-10">
+    <h2 class="mb-4 text-xl font-bold">Partidos y reportes</h2>
+    {% if hay_reportes %}
+        <div class="divide-y divide-white/10 border-y border-white/10">
+            {% for partido in reportes %}
+                <article class="flex flex-wrap items-center justify-between gap-4 py-4">
+                    <div>
+                        <h3 class="font-semibold">{{ partido.titulo }}</h3>
+                        <p class="mt-1 text-sm text-gray-300">{{ partido.detalles|truncatewords:24 }}</p>
+                        <span class="mt-2 inline-block text-xs {% if partido.confirmado %}text-green-300{% else %}text-amber-300{% endif %}">{% if partido.confirmado %}Confirmado{% else %}Pendiente de confirmación{% endif %}</span>
+                    </div>
+                    <div class="flex gap-3 text-sm">
+                        <a class="text-green-300 hover:text-white" href="{% url 'editar_partido' partido.id %}">Editar</a>
+                        <a class="text-red-300 hover:text-red-100" href="{% url 'eliminar_partido' partido.id %}">Eliminar</a>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% elif buscar %}
+        <p class="border border-dashed border-white/20 px-4 py-5 text-sm text-gray-300">No se encontraron resultados.</p>
+    {% else %}
+        <p class="border border-dashed border-white/20 px-4 py-5 text-sm text-gray-300">Todavía no hay partidos registrados.</p>
+    {% endif %}
+</section>
+
+<section>
+    <h2 class="mb-4 text-xl font-bold">Jugadores disponibles</h2>
+    {% if hay_jugadores %}
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {% for jugador in jugadores %}
+                <article class="border border-white/10 bg-white/5 p-4">
+                    <h3 class="font-semibold">{{ jugador.nickname|default:jugador.user.username }}</h3>
+                    <p class="mt-1 text-sm text-gray-300">{{ jugador.get_position_display }} · {{ jugador.zone|default:"Zona no especificada" }}</p>
+                </article>
+            {% endfor %}
+        </div>
+    {% elif buscar %}
+        <p class="mt-3 text-sm text-gray-300">No se encontraron jugadores para esta búsqueda.</p>
+    {% else %}
+        <p class="text-sm text-gray-300">No hay jugadores disponibles.</p>
+    {% endif %}
+</section>
+{% endblock %}

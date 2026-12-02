@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Eliminar partido | FUTBOL MACHT{% endblock %}
+
+{% block content %}
+<section class="mx-auto max-w-xl border border-red-400/30 bg-red-950/20 p-6">
+    <h1 class="font-['Anybody'] text-2xl font-bold">Confirmar eliminación</h1>
+    <p class="mt-4 text-gray-200">¿Seguro que querés eliminar el partido “{{ partido.titulo }}”? Esta acción no se puede deshacer.</p>
+    <form class="mt-6 flex gap-3" method="post">
+        {% csrf_token %}
+        <button class="bg-red-600 px-4 py-2 font-bold text-white hover:bg-red-500" type="submit">Confirmar eliminación</button>
+        <a class="border border-white/20 px-4 py-2" href="{% url 'administrador_index' %}">Cancelar</a>
+    </form>
+</section>
+{% endblock %}

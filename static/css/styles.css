@@ -1,0 +1,26 @@
+body {
+    background-color: #0b1326; /* Color 'background' extraído de tu configuración */
+    color: #081802;            /* Color 'on-background' extraído de tu configuración */
+    min-height: max(884px, 100dvh);
+}
+
+.glass-panel {
+    background: rgba(45, 52, 73, 0.4);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(132, 149, 131, 0.2);
+}
+
+.neon-glow {
+    box-shadow: 0 0 15px rgba(0, 228, 107, 0.3);
+}
+
+.active-nav-item {
+    box-shadow: 0 0 15px rgba(255, 211, 45, 0.3);
+}
+
+/* Smooth scrolling */
+html { scroll-behavior: smooth; }
+
+/* Hide scrollbar for cleaner look */
+::-webkit-scrollbar { display: none; }

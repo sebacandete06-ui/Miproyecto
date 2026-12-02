@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Crear cuenta | FUTBOL MACHT{% endblock %}
+
+{% block content %}
+    <section class="mx-auto max-w-xl border border-white/15 bg-black/40 p-6 sm:p-9">
+        <div class="mt-6 overflow-hidden rounded-xl border border-white/10 bg-white/5">
+            <img src="https://images.unsplash.com/photo-1517466787929-bc90951d0974?auto=format&fit=crop&w=1200&q=80" alt="Jugador" class="h-52 w-full object-cover">
+        </div>
+        <h1 class="mt-6 font-['Anybody'] text-3xl font-bold">Crear cuenta de jugador</h1>
+        <p class="mt-2 text-sm text-gray-300">Regístrate para conectar con otros jugadores y abrir conversaciones.</p>
+        <form class="mt-7 space-y-4" method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="border border-red-400/40 bg-red-950/50 p-3 text-sm text-red-200">{{ form.non_field_errors }}</div>{% endif %}
+            {% for field in form %}
+                <div>
+                    <label class="mb-1 block text-sm font-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<div class="mt-1 text-xs text-gray-400">{{ field.help_text|safe }}</div>{% endif %}
+                    {% for error in field.errors %}<p class="mt-1 text-xs text-red-300">{{ error }}</p>{% endfor %}
+                </div>
+            {% endfor %}
+            <button class="w-full bg-green-500 px-5 py-3 text-sm font-bold uppercase text-black hover:bg-green-400" type="submit">Crear cuenta</button>
+        </form>
+        <p class="mt-5 text-sm text-gray-300">¿Ya tienes cuenta? <a class="font-bold text-green-400" href="{% url 'login' %}">Ingresar</a></p>
+    </section>
+{% endblock %}
+
+{% block extra_head %}
+    <style>
+        input, select, textarea { width: 100%; border: 1px solid rgba(255,255,255,.2); background: #172017; padding: .7rem .8rem; color: white; }
+        input:focus, select:focus, textarea:focus { outline: 2px solid #4ade80; outline-offset: 1px; }
+        ul.errorlist { color: #fca5a5; font-size: .8rem; }
+    </style>
+{% endblock %}

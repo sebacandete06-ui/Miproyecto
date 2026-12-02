@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Notificaciones | Pichanga Match{% endblock %}
+
+{% block content %}
+<section class="mb-5 flex items-center justify-between gap-3">
+    <div><p class="text-xs font-bold uppercase tracking-wider text-emerald-400">Actividad</p><h1 class="mt-1 text-3xl font-extrabold text-white">Mensajes &amp; solicitudes</h1></div>
+    <form method="post" action="{% url 'notifications_read_all' %}">{% csrf_token %}<button class="rounded-xl border border-slate-700 px-4 py-2 text-sm text-slate-300 hover:border-emerald-700 hover:text-white" type="submit">Marcar todo como leído</button></form>
+</section>
+<div class="divide-y divide-slate-800 overflow-hidden rounded-2xl border border-slate-800 bg-slate-900">
+    {% for notification in notifications %}
+        <article class="flex flex-wrap items-center justify-between gap-3 p-4 {% if not notification.read %}bg-emerald-950/20{% endif %}">
+            <div class="flex gap-3">
+                <span class="mt-1 h-2.5 w-2.5 shrink-0 rounded-full {% if notification.read %}bg-slate-700{% else %}bg-emerald-400{% endif %}" aria-hidden="true"></span>
+                <div><h2 class="font-semibold text-white">{{ notification.title }}</h2><p class="mt-1 text-sm text-slate-300">{{ notification.message }}</p><time class="mt-1 block text-xs text-slate-500">{{ notification.created_at|date:"d/m/Y H:i" }}</time></div>
+            </div>
+            <div class="flex gap-2">
+                {% if notification.target_url %}<a class="rounded-lg border border-emerald-800 px-3 py-2 text-xs font-bold text-emerald-300 hover:bg-emerald-950" href="{{ notification.target_url }}">Abrir</a>{% endif %}
+                {% if not notification.read %}<form method="post" action="{% url 'notification_read' notification.pk %}">{% csrf_token %}<button class="rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-300" type="submit">Marcar leída</button></form>{% endif %}
+            </div>
+        </article>
+    {% empty %}
+        <p class="p-8 text-center text-sm text-slate-400">Todavía no tenés notificaciones.</p>
+    {% endfor %}
+</div>
+{% endblock %}

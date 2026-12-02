@@ -1,0 +1,110 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#020617">
+    <title>{% block title %}Pichanga Match{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <style>
+        :root { color-scheme: dark; }
+        body { font-family: "DM Sans", sans-serif; }
+        input, select, textarea { color-scheme: dark; }
+        input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+            background-color: #020617;
+            color: #f8fafc;
+            -webkit-text-fill-color: #f8fafc;
+            caret-color: #34d399;
+        }
+        input::placeholder, textarea::placeholder { color: #64748b; opacity: 1; }
+        select option { background-color: #020617; color: #f8fafc; }
+        dialog::backdrop { background: rgb(2 6 23 / .82); backdrop-filter: blur(4px); }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 antialiased">
+    <header class="sticky top-0 z-40 border-b border-slate-800 bg-slate-950/95 backdrop-blur">
+        <nav class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6" aria-label="Navegación principal">
+            <a class="flex items-center gap-2 text-lg font-extrabold tracking-tight text-white" href="{% url 'index' %}">
+                <img class="h-10 w-10 shrink-0" src="{% static 'images/pichanga-match-mark.svg' %}" alt="">
+                <span>Pichanga <span class="text-emerald-400">Match</span></span>
+            </a>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+                <a class="text-slate-300 hover:text-white" href="{% url 'matches' %}">Partidos</a>
+                <a class="text-slate-300 hover:text-white" href="{% url 'courts' %}">Canchas</a>
+                {% if user.is_authenticated %}
+                    <a class="text-slate-300 hover:text-white" href="{% url 'notifications' %}">Mensajes &amp; solicitudes</a>
+                    <a class="text-slate-300 hover:text-white" href="{% url 'host_dashboard' %}">Panel Host</a>
+                    {% if user.is_staff %}<a class="text-slate-300 hover:text-white" href="{% url 'administrador_index' %}">Administración</a>{% endif %}
+                    <a class="flex items-center gap-2 text-slate-300 hover:text-white" href="{% url 'actualizar_perfil' %}">
+                        {% if user.profile.avatar %}<img class="h-8 w-8 rounded-full object-cover" src="{{ user.profile.avatar }}" alt="">{% else %}<span class="flex h-8 w-8 items-center justify-center rounded-full bg-slate-800 font-bold text-emerald-300">{{ user.username|first|upper }}</span>{% endif %}
+                        <span>{{ user.profile.nickname|default:user.username }}</span>
+                    </a>
+                    <form method="post" action="{% url 'logout_usuario' %}">
+                        {% csrf_token %}
+                        <button class="font-semibold text-slate-300 hover:text-white" type="submit">Salir</button>
+                    </form>
+                {% else %}
+                    <a class="text-slate-300 hover:text-white" href="{% url 'login' %}">Ingresar</a>
+                    <a class="rounded-lg bg-emerald-600 px-3 py-2 font-bold text-white hover:bg-emerald-500" href="{% url 'registro' %}">Crear cuenta</a>
+                {% endif %}
+            </div>
+            {% if user.is_authenticated %}
+                <a id="notification-bell" class="relative rounded-lg border border-slate-800 p-2 text-slate-300 hover:text-white" href="{% url 'notifications' %}" aria-label="Notificaciones">
+                    <span aria-hidden="true">🔔</span>
+                    <span id="notification-count" class="{% if not unread_notifications %}hidden{% endif %} absolute -right-2 -top-2 min-w-5 rounded-full bg-emerald-500 px-1 text-center text-xs font-bold text-slate-950">{{ unread_notifications }}</span>
+                </a>
+            {% endif %}
+        </nav>
+    </header>
+    <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+        {% if messages %}
+            <div class="mb-6 space-y-2" aria-live="polite">
+                {% for message in messages %}
+                    <p class="rounded-xl border px-4 py-3 text-sm {% if message.tags == 'error' %}border-rose-900 bg-rose-950/60 text-rose-200{% else %}border-slate-800 bg-slate-900 text-slate-200{% endif %}">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+    {% if user.is_authenticated %}
+        <aside id="live-toasts" class="fixed bottom-4 right-4 z-50 flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-2" aria-live="polite"></aside>
+        <script>
+            (() => {
+                const protocol = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
+                const socket = new WebSocket(`${protocol}${window.location.host}/ws/notifications/{{ user.id }}/`);
+                const count = document.getElementById('notification-count');
+                socket.addEventListener('message', (event) => {
+                    const data = JSON.parse(event.data);
+                    if (data.type !== 'notification') return;
+                    const current = Number(count.textContent || 0) + 1;
+                    count.textContent = String(current);
+                    count.classList.remove('hidden');
+                    const toast = document.createElement('a');
+                    toast.className = 'rounded-xl border border-slate-700 bg-slate-900 p-4 text-sm shadow-xl hover:border-emerald-500';
+                    const title = document.createElement('strong');
+                    title.className = 'block text-white';
+                    title.textContent = data.title;
+                    const body = document.createElement('span');
+                    body.className = 'mt-1 block text-slate-300';
+                    body.textContent = data.message;
+                    const destination = new URL(data.target_url || '/notificaciones/', window.location.origin);
+                    toast.href = destination.origin === window.location.origin ? destination.pathname + destination.search + destination.hash : '/notificaciones/';
+                    toast.append(title, body);
+                    document.getElementById('live-toasts').append(toast);
+                    window.setTimeout(() => toast.remove(), 7000);
+                });
+                socket.addEventListener('close', () => {
+                    const indicator = document.getElementById('notification-bell');
+                    if (indicator) indicator.title = 'Reconectá la página para reactivar las notificaciones en vivo.';
+                });
+            })();
+        </script>
+    {% endif %}
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

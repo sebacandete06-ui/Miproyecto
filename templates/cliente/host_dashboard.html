@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Panel Host | Pichanga Match{% endblock %}
+
+{% block content %}
+<section class="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <div><p class="text-xs font-bold uppercase tracking-wider text-emerald-400">Organización</p><h1 class="mt-1 text-3xl font-extrabold text-white">Panel Host</h1><p class="mt-2 text-slate-400">Gestioná tus partidos y respondé postulaciones desde el chat.</p></div>
+    <a class="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-500" href="{% url 'create_match' %}">＋ Nuevo partido</a>
+</section>
+<div class="space-y-5">
+    {% for match in matches %}
+        <article class="rounded-2xl border border-slate-800 bg-slate-900 p-5">
+            <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-800 pb-4">
+                <div><h2 class="font-bold text-white">{{ match.title }}</h2><p class="mt-1 text-sm text-slate-400">{{ match.date_time|date:"d/m/Y H:i" }} · {{ match.format }} · {{ match.get_status_display }} · {{ match.missing_players }} vacantes</p></div>
+                {% if match.cancha %}<p class="text-sm text-slate-300">{{ match.cancha.name }} · {{ match.cancha.zone }}</p>{% endif %}
+            </div>
+            {% if match.cancha_suggestions.all %}
+                <div class="mt-4 rounded-xl border border-slate-800 bg-slate-950 p-4">
+                    <h3 class="text-sm font-bold text-white">Canchas sugeridas</h3>
+                    <div class="mt-3 space-y-2">
+                        {% for suggestion in match.cancha_suggestions.all %}
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <p class="text-sm text-slate-300">{{ suggestion.cancha.name }} · {{ suggestion.cancha.complex_name }} · {{ suggestion.cancha.zone }} <span class="text-slate-500">— {{ suggestion.suggested_by.username }}</span></p>
+                                {% if match.cancha_id == suggestion.cancha_id %}
+                                    <span class="text-xs font-bold text-emerald-300">Asignada</span>
+                                {% else %}
+                                    <form method="post" action="{% url 'assign_suggested_court' suggestion.pk %}">{% csrf_token %}<button class="rounded-lg border border-emerald-800 px-3 py-2 text-xs font-bold text-emerald-300 hover:bg-emerald-950" type="submit">Asignar cancha</button></form>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+            <h3 class="mt-4 text-sm font-bold text-slate-200">Postulaciones ({{ match.requests.count }})</h3>
+            <div class="mt-3 grid gap-3 lg:grid-cols-2">
+                {% for application in match.requests.all %}
+                    <article class="rounded-xl border border-slate-800 bg-slate-950 p-4">
+                        <div class="flex items-start gap-3">
+                            {% if application.applicant.profile.avatar %}<img class="h-11 w-11 rounded-full object-cover" src="{{ application.applicant.profile.avatar }}" alt="">{% else %}<div class="flex h-11 w-11 items-center justify-center rounded-full bg-slate-800 font-bold text-emerald-300">{{ application.applicant.username|first|upper }}</div>{% endif %}
+                            <div class="min-w-0 flex-1">
+                                <p class="font-semibold text-white">{{ application.applicant.profile.nickname|default:application.applicant.username }} <span class="ml-1 text-xs font-normal text-slate-400">{{ application.applicant.profile.position|default:"Jugador" }}</span></p>
+                                <p class="mt-1 text-xs text-slate-400">{{ application.applicant.profile.reliability_score|default:"—" }}% puntualidad · {{ application.get_status_display }}</p>
+                            </div>
+                        </div>
+                        <p class="mt-3 text-sm text-slate-300">{{ application.initial_message }}</p>
+                        <div class="mt-3 flex flex-wrap gap-2">
+                            <a class="rounded-lg border border-emerald-800 px-3 py-2 text-xs font-bold text-emerald-300 hover:bg-emerald-950" href="{% url 'match_chat' application.pk %}">Abrir chat</a>
+                            {% if application.status == 'pending' %}
+                                <form method="post" action="{% url 'decide_request' application.pk 'accept' %}">{% csrf_token %}<button class="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-500" type="submit">Aceptar</button></form>
+                                <form method="post" action="{% url 'decide_request' application.pk 'reject' %}">{% csrf_token %}<button class="rounded-lg border border-rose-900 px-3 py-2 text-xs font-bold text-rose-300 hover:bg-rose-950" type="submit">Rechazar</button></form>
+                            {% endif %}
+                        </div>
+                    </article>
+                {% empty %}
+                    <p class="text-sm text-slate-500">Todavía no hay postulaciones para este partido.</p>
+                {% endfor %}
+            </div>
+        </article>
+    {% empty %}
+        <div class="rounded-2xl border border-dashed border-slate-800 p-10 text-center"><p class="text-slate-400">Todavía no publicaste partidos.</p><a class="mt-4 inline-flex rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-500" href="{% url 'create_match' %}">Publicar mi primer partido</a></div>
+    {% endfor %}
+</div>
+{% endblock %}

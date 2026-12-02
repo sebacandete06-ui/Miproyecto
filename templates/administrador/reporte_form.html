@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Nuevo partido | FUTBOL MACHT{% endblock %}
+
+{% block content %}
+<section class="mx-auto max-w-2xl">
+    <h1 class="mb-6 font-['Anybody'] text-3xl font-bold">Nuevo reporte de partido</h1>
+    <form class="space-y-4" method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="flex gap-3">
+            <button class="bg-green-500 px-4 py-2 font-bold text-black" type="submit">Guardar reporte</button>
+            <a class="border border-white/20 px-4 py-2" href="{% url 'administrador_index' %}">Cancelar</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

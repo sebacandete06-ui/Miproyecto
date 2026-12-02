@@ -1,0 +1,44 @@
+<svg width="140" height="150" viewBox="110 0 140 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="exp-flame" x1="20" y1="100" x2="105" y2="10" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00C882"/>
+      <stop offset="50%" stop-color="#00E676"/>
+      <stop offset="100%" stop-color="#00E5FF"/>
+    </linearGradient>
+    <linearGradient id="exp-turf" x1="25" y1="90" x2="90" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00E5FF"/>
+      <stop offset="100%" stop-color="#05DF72"/>
+    </linearGradient>
+    <radialGradient id="exp-ball" cx="45" cy="65" r="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="70%" stop-color="#CBD5E1"/>
+      <stop offset="100%" stop-color="#64748B"/>
+    </radialGradient>
+  </defs>
+  <g transform="translate(100, 20) scale(1.1666666666666667)">
+    <path d="M62 108C36 108 16 88 16 64C16 44 28 28 44 20C42 30 46 38 52 42C56 34 64 24 76 12C84 24 94 36 94 50C94 54 92 60 88 64C94 62 100 58 104 52C106 60 106 68 102 76C108 72 112 66 114 60C116 70 112 82 104 92C94 102 78 108 62 108Z" fill="url(#exp-flame)"/>
+    <path d="M62 98C46 98 34 86 34 70C34 58 42 48 50 42C52 48 56 52 62 54C66 48 72 40 78 32C84 42 90 52 90 64C90 76 78 98 62 98Z" fill="#80FFDB" opacity="0.85"/>
+    <g>
+      <circle cx="50" cy="70" r="30" fill="url(#exp-ball)"/>
+      <polygon points="50,60 59,67 56,78 44,78 41,67" fill="#050E1D"/>
+      <line x1="50" y1="60" x2="50" y2="44" stroke="#050E1D" stroke-width="2.2" stroke-linecap="round"/>
+      <line x1="59" y1="67" x2="72" y2="60" stroke="#050E1D" stroke-width="2.2" stroke-linecap="round"/>
+      <line x1="56" y1="78" x2="68" y2="88" stroke="#050E1D" stroke-width="2.2" stroke-linecap="round"/>
+      <line x1="44" y1="78" x2="32" y2="88" stroke="#050E1D" stroke-width="2.2" stroke-linecap="round"/>
+      <line x1="41" y1="67" x2="28" y2="60" stroke="#050E1D" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M42 45L58 45L50 41Z" fill="#050E1D"/>
+      <path d="M71 58L78 70L75 56Z" fill="#050E1D"/>
+      <path d="M66 90L58 98L70 96Z" fill="#050E1D"/>
+      <path d="M34 90L42 98L30 96Z" fill="#050E1D"/>
+      <path d="M29 58L22 70L25 56Z" fill="#050E1D"/>
+    </g>
+    <g>
+      <path d="M48 98C64 98 78 88 84 74C86 69 88 62 88 56C82 68 72 78 58 82C48 85 38 84 30 80C34 91 40 98 48 98Z" fill="url(#exp-turf)"/>
+      <path d="M58 84C66 84 74 78 78 70" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="62" cy="77" r="2.5" fill="#FFFFFF"/>
+    </g>
+    <circle cx="98" cy="28" r="2.5" fill="#00C882"/>
+    <circle cx="108" cy="40" r="1.8" fill="#00E676"/>
+    <circle cx="86" cy="18" r="1.8" fill="#00E5FF"/>
+  </g>
+</svg>

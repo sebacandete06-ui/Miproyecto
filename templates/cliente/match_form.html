@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Publicar partido | Pichanga Match{% endblock %}
+
+{% block content %}
+<section class="mx-auto max-w-3xl rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:p-8">
+    <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">Panel Host</p>
+    <h1 class="mt-2 text-2xl font-extrabold text-white">Publicar partido</h1>
+    <p class="mt-2 text-sm text-slate-400">Completá los detalles y recibí postulaciones en un chat privado.</p>
+    <form class="mt-6 grid gap-4 sm:grid-cols-2" method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="sm:col-span-2 rounded-xl border border-rose-900 p-3 text-sm text-rose-200">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form %}
+            <div class="{% if field.name == 'description' %}sm:col-span-2{% endif %}">
+                {% if field.field.widget.input_type == 'checkbox' %}
+                    <label class="flex items-center gap-2 pt-7 text-sm text-slate-200">{{ field }} {{ field.label }}</label>
+                {% else %}
+                    <label class="mb-1 block text-sm font-semibold text-slate-300" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+                {% endif %}
+                {% for error in field.errors %}<p class="mt-1 text-xs text-rose-300">{{ error }}</p>{% endfor %}
+            </div>
+        {% endfor %}
+        <div class="sm:col-span-2 flex justify-end gap-3">
+            <a class="rounded-xl border border-slate-700 px-4 py-2.5 text-sm text-slate-300" href="{% url 'host_dashboard' %}">Cancelar</a>
+            <button class="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-500" type="submit">Publicar partido</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

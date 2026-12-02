@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Ingresar | FUTBOL MACHT{% endblock %}
+
+{% block content %}
+<section class="mx-auto max-w-md border border-white/15 bg-black/40 p-6 sm:p-9">
+    <h1 class="font-['Anybody'] text-3xl font-bold">Ingresar</h1>
+    {% if form.errors %}<p class="mt-4 border border-red-400/40 bg-red-950/50 p-3 text-sm text-red-200">Usuario o contraseña incorrectos.</p>{% endif %}
+    <form class="mt-7 space-y-4" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        {% for field in form %}
+            <div>
+                <label class="mb-1 block text-sm font-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}<p class="mt-1 text-xs text-red-300">{{ error }}</p>{% endfor %}
+            </div>
+        {% endfor %}
+        <button class="w-full bg-green-500 px-5 py-3 text-sm font-bold uppercase text-black hover:bg-green-400" type="submit">Ingresar</button>
+    </form>
+    <p class="mt-5 text-sm text-gray-300">¿Todavía no tienes cuenta? <a class="font-bold text-green-400" href="{% url 'registro' %}">Crear cuenta de jugador</a></p>
+</section>
+<style>
+    input { width: 100%; border: 1px solid rgba(255,255,255,.2); background: #172017; padding: .7rem .8rem; color: white; }
+    input:focus { outline: 2px solid #4ade80; outline-offset: 1px; }
+</style>
+{% endblock %}
